@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsi — Sistem Penilaian Akademik</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1120;
+    --navy-soft: #141D30;
+    --navy-card: #1A2540;
+    --navy-border: #253150;
+    --accent: #4FD1C5;
+    --accent-dim: #38A89D;
+    --accent-glow: rgba(79,209,197,0.15);
+    --accent2: #F6AD55;
+    --accent2-dim: #DD6B20;
+    --green: #68D391;
+    --red: #FC8181;
+    --blue: #63B3ED;
+    --purple: #B794F4;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-lg: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy-border); border-radius: 10px; }
+
+  /* NAV */
+  nav {
+    background: rgba(11,17,32,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--navy-border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .nav-brand .dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text-primary);
+    background: var(--navy-card);
+  }
+
+  .nav-links a.active { color: var(--accent); }
+
+  .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+
+  .badge-user {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 100px;
+    padding: 0.3rem 0.9rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .badge-user .avatar {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--navy);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(79,209,197,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,209,197,0.3);
+    color: var(--accent);
+    padding: 0.3rem 1rem;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    font-weight: 300;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--navy);
+    padding: 0.7rem 1.75rem;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-dim);
+    transform: translateY(-1px);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-primary);
+    padding: 0.7rem 1.75rem;
+    border: 1px solid var(--navy-border);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--navy-border);
+    border-top: 1px solid var(--navy-border);
+    border-bottom: 1px solid var(--navy-border);
+    margin: 2rem 0 0;
+  }
+
+  .stat-cell {
+    background: var(--navy-soft);
+    padding: 1.5rem 2rem;
+    text-align: center;
+  }
+
+  .stat-cell .num {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-cell .label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 860px) {
+    .main { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+
+  .full-width { grid-column: 1 / -1; }
+
+  /* CARDS */
+  .card {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .icon-teal { background: rgba(79,209,197,0.15); color: var(--accent); }
+  .icon-amber { background: rgba(246,173,85,0.15); color: var(--accent2); }
+  .icon-green { background: rgba(104,211,145,0.15); color: var(--green); }
+  .icon-purple { background: rgba(183,148,244,0.15); color: var(--purple); }
+  .icon-blue { background: rgba(99,179,237,0.15); color: var(--blue); }
+  .icon-red { background: rgba(252,129,129,0.15); color: var(--red); }
+
+  .chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  .chip-teal { background: rgba(79,209,197,0.15); color: var(--accent); border: 1px solid rgba(79,209,197,0.25); }
+  .chip-amber { background: rgba(246,173,85,0.15); color: var(--accent2); border: 1px solid rgba(246,173,85,0.25); }
+  .chip-green { background: rgba(104,211,145,0.15); color: var(--green); border: 1px solid rgba(104,211,145,0.25); }
+  .chip-red { background: rgba(252,129,129,0.15); color: var(--red); border: 1px solid rgba(252,129,129,0.25); }
+
+  /* JADWAL TABLE */
+  .schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .schedule-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 0 0.75rem;
+    border-bottom: 1px solid var(--navy-border);
+    font-weight: 500;
+  }
+
+  .schedule-table td {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(37,49,80,0.5);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+
+  .schedule-table tr:last-child td { border-bottom: none; }
+
+  .course-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  /* NILAI INPUT */
+  .nilai-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .nilai-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--navy-soft);
+    border: 1px solid var(--navy-border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s;
+  }
+
+  .nilai-row:hover { border-color: var(--navy-border); }
+
+  .nilai-row input[type="number"] {
+    width: 70px;
+    background: var(--navy);
+    border: 1px solid var(--navy-border);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    color: var(--text-primary);
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .nilai-row input:focus { border-color: var(--accent); }
+
+  .nilai-row .grade {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 800;
+    width: 36px;
+    text-align: center;
+  }
+
+  .subject-name {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .subject-sks {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* PROGRESS BARS */
+  .progress-item {
+    margin-bottom: 1.25rem;
+  }
+
+  .progress-item:last-child { margin-bottom: 0; }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .progress-label .name { color: var(--text-secondary); }
+  .progress-label .pct { color: var(--text-primary); font-weight: 500; }
+
+  .progress-track {
+    height: 6px;
+    background: var(--navy-soft);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* CHART SEDERHANA */
+  .chart-wrap {
+    position: relative;
+    height: 180px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding-bottom: 28px;
+    padding-top: 1rem;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+    transition: height 1s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .chart-bar:hover::after {
+    content: attr(data-val);
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    border: 1px solid var(--navy-border);
+    color: var(--text-primary);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .chart-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .chart-bar-wrap { position: relative; }
+
+  /* ALERT/NOTIF */
+  .notif-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0.8rem 1rem;
+    background: var(--navy-soft);
+    border-radius: var(--radius);
+    border-left: 3px solid transparent;
+    font-size: 13.5px;
+  }
+
+  .notif-item.info { border-left-color: var(--blue); }
+  .notif-item.warn { border-left-color: var(--accent2); }
+  .notif-item.success { border-left-color: var(--green); }
+  .notif-item.danger { border-left-color: var(--red); }
+
+  .notif-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .notif-text { color: var(--text-secondary); line-height: 1.5; }
+  .notif-text strong { color: var(--text-primary); display: block; margin-bottom: 1px; font-weight: 500; }
+
+  /* IPK METER */
+  .ipk-display {
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+  }
+
+  .ipk-num {
+    font-family: var(--font-head);
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .ipk-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  .ipk-bar-wrap {
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .ipk-bar-bg {
+    height: 10px;
+    background: var(--navy-soft);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ipk-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    border-radius: 100px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .ipk-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* FORM INPUT */
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .form-control {
+    width: 100%;
+    background: var(--navy-soft);
+    border: 1px solid var(--navy-border);
+    border-radius: var(--radius);
+    padding: 0.65rem 1rem;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-control:focus { border-color: var(--accent); }
+
+  select.form-control { cursor: pointer; }
+
+  option { background: var(--navy-card); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--navy-border);
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 2rem;
+  }
+
+  footer strong { color: var(--text-secondary); font-weight: 500; }
+
+  /* MAHASISWA LIST */
+  .mhs-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(37,49,80,0.5);
+  }
+
+  .mhs-item:last-child { border-bottom: none; }
+
+  .mhs-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .mhs-info { flex: 1; min-width: 0; }
+  .mhs-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mhs-nim { font-size: 12px; color: var(--text-muted); }
+  .mhs-ipk { font-family: var(--font-head); font-size: 1rem; font-weight: 800; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--navy-soft);
+    padding: 4px;
+    border-radius: var(--radius);
+    margin-bottom: 1.25rem;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.45rem 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--navy-card);
+    color: var(--text-primary);
+    border: 1px solid var(--navy-border);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 1.5rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 6px; bottom: 6px;
+    width: 1px;
+    background: var(--navy-border);
+  }
+
+  .tl-item {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  .tl-item:last-child { padding-bottom: 0; }
+
+  .tl-dot {
+    position: absolute;
+    left: -1.5rem;
+    top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--navy-card);
+    background: var(--text-muted);
+  }
+
+  .tl-dot.done { background: var(--green); }
+  .tl-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .tl-dot.pending { background: var(--navy-border); }
+
+  .tl-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .tl-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="dot"></div>
+    Responsi
+  </a>
+  <ul class="nav-links">
+    <li><a href="#dashboard" class="active">Dashboard</a></li>
+    <li><a href="#nilai">Nilai</a></li>
+    <li><a href="#jadwal">Jadwal</a></li>
+    <li><a href="#laporan">Laporan</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="badge-user">
+      <div class="avatar">DS</div>
+      Daniel S.
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="dashboard">
+  <div class="hero-tag">✦ Sistem Penilaian Akademik</div>
+  <h1>Pantau & Kelola<br><span>Responsi Anda</span></h1>
+  <p>Platform terpadu untuk mahasiswa memantau nilai, jadwal ujian, dan progres akademik semester berjalan.</p>
+  <div class="hero-btns">
+    <a href="#nilai" class="btn-primary">Lihat Nilai Saya</a>
+    <a href="#jadwal" class="btn-outline">Jadwal Responsi</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <span class="num" id="stat-ipk">3.72</span>
+      <span class="label">IPK Sementara</span>
+    </div>
+    <div class="stat-cell">
+      <span class="num">6</span>
+      <span class="label">Mata Kuliah</span>
+    </div>
+    <div class="stat-cell">
+      <span class="num">20</span>
+      <span class="label">Total SKS</span>
+    </div>
+    <div class="stat-cell">
+      <span class="num" id="stat-done">4</span>
+      <span class="label">Responsi Selesai</span>
+    </div>
+    <div class="stat-cell">
+      <span class="num">2</span>
+      <span class="label">Akan Datang</span>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN GRID -->
+<div class="main">
+
+  <!-- NOTIFIKASI -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-amber">🔔</div>
+        Notifikasi
+      </div>
+      <span class="chip chip-amber">3 Baru</span>
+    </div>
+    <div class="notif-list">
+      <div class="notif-item warn">
+        <span class="notif-icon">⚠️</span>
+        <div class="notif-text">
+          <strong>Responsi Basis Data — Besok</strong>
+          Selasa, 10 Jun 2025 • 08.00 WIB • Lab Komputer 3
+        </div>
+      </div>
+      <div class="notif-item info">
+        <span class="notif-icon">📋</span>
+        <div class="notif-text">
+          <strong>Nilai Pemrograman Web telah keluar</strong>
+          Dosen memasukkan nilai Responsi 2 • Cek di tab Nilai
+        </div>
+      </div>
+      <div class="notif-item success">
+        <span class="notif-icon">✅</span>
+        <div class="notif-text">
+          <strong>Responsi Algoritma Lulus</strong>
+          Nilai akhir: 85 — Selamat, kamu lulus!
+        </div>
+      </div>
+      <div class="notif-item danger">
+        <span class="notif-icon">❌</span>
+        <div class="notif-text">
+          <strong>Kehadiran Jaringan Komputer kurang</strong>
+          Kehadiran kamu 60% — minimum 75% untuk ikut ujian
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IPK METER -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-teal">📊</div>
+        Indeks Prestasi Kumulatif
+      </div>
+      <span class="chip chip-teal">Semester 4</span>
+    </div>
+    <div class="ipk-display">
+      <div class="ipk-num" id="ipk-display">3.72</div>
+      <div class="ipk-label">IPK — Predikat <strong style="color: var(--accent)">Cumlaude</strong></div>
+    </div>
+    <div class="ipk-bar-wrap">
+      <div class="ipk-bar-bg">
+        <div class="ipk-bar-fill" id="ipk-bar" style="width: 93%"></div>
+      </div>
+      <div class="ipk-ticks">
+        <span>0.00</span><span>1.00</span><span>2.00</span><span>3.00</span><span>4.00</span>
+      </div>
+    </div>
+    <div style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+      <div style="background: var(--navy-soft); border-radius: 10px; padding: 0.75rem 1rem; border: 1px solid var(--navy-border);">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;">SKS Tempuh</div>
+        <div style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-top: 2px; color: var(--text-primary);">54</div>
+      </div>
+      <div style="background: var(--navy-soft); border-radius: 10px; padding: 0.75rem 1rem; border: 1px solid var(--navy-border);">
+        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;">Semester</div>
+        <div style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; margin-top: 2px; color: var(--text-primary);">IV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KALKULATOR NILAI -->
+  <div class="card" id="nilai">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-green">🧮</div>
+        Kalkulator Nilai
+      </div>
+      <span class="chip chip-green">Auto Hitung</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this, 'tab-input')">Input Nilai</button>
+      <button class="tab-btn" onclick="switchTab(this, 'tab-result')">Hasil & Grade</button>
+    </div>
+
+    <div class="tab-content active" id="tab-input">
+      <div class="nilai-grid" id="nilai-grid">
+        <!-- diisi JS -->
+      </div>
+      <button class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick="hitungIPK()">
+        Hitung IPK → Hasil
+      </button>
+    </div>
+
+    <div class="tab-content" id="tab-result">
+      <div id="result-table"></div>
+      <button class="btn-outline" style="width: 100%; margin-top: 1rem;" onclick="switchTabByName('tab-input')">
+        ← Kembali Edit
+      </button>
+    </div>
+  </div>
+
+  <!-- JADWAL -->
+  <div class="card" id="jadwal">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-blue">📅</div>
+        Jadwal Responsi
+      </div>
+      <span class="chip chip-amber">2 Mendatang</span>
+    </div>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Mata Kuliah</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--green)"></span>
+            Algoritma & Pemrograman
+          </td>
+          <td style="color: var(--text-secondary); font-size: 13px;">12 Mei</td>
+          <td><span class="status-badge chip chip-green">Selesai</span></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--green)"></span>
+            Pemrograman Web
+          </td>
+          <td style="color: var(--text-secondary); font-size: 13px;">20 Mei</td>
+          <td><span class="status-badge chip chip-green">Selesai</span></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--green)"></span>
+            Struktur Data
+          </td>
+          <td style="color: var(--text-secondary); font-size: 13px;">28 Mei</td>
+          <td><span class="status-badge chip chip-green">Selesai</span></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--green)"></span>
+            Kalkulus Lanjut
+          </td>
+          <td style="color: var(--text-secondary); font-size: 13px;">3 Jun</td>
+          <td><span class="status-badge chip chip-green">Selesai</span></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--accent2)"></span>
+            Basis Data
+          </td>
+          <td style="color: var(--accent2); font-size: 13px; font-weight: 500;">10 Jun !</td>
+          <td><span class="status-badge chip chip-amber">Besok</span></td>
+        </tr>
+        <tr>
+          <td>
+            <span class="course-dot" style="background: var(--text-muted)"></span>
+            Jaringan Komputer
+          </td>
+          <td style="color: var(--text-secondary); font-size: 13px;">18 Jun</td>
+          <td><span class="status-badge" style="background: rgba(100,116,139,0.15); color: var(--text-muted); border: 1px solid rgba(100,116,139,0.25); font-size:11px; padding: 2px 10px; border-radius: 100px;">Mendatang</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHART NILAI -->
+  <div class="card full-width">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-purple">📈</div>
+        Progres Nilai Per Mata Kuliah
+      </div>
+      <span class="chip chip-teal">Semester 4</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+      <div>
+        <div class="chart-wrap" id="chart-wrap">
+          <!-- diisi JS -->
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom: 1rem; font-size: 13px; color: var(--text-muted);">Persentase Kelulusan Komponen</div>
+        <div id="progress-bars">
+          <!-- diisi JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAFTAR MAHASISWA -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-teal">👥</div>
+        Peringkat Kelas
+      </div>
+      <span class="chip chip-teal">Top 5</span>
+    </div>
+    <div id="mhs-list"></div>
+  </div>
+
+  <!-- TIMELINE AKADEMIK -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-amber">🗓️</div>
+        Timeline Akademik
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">Pendaftaran Mata Kuliah</div>
+        <div class="tl-meta">1–7 Feb 2025 • Selesai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">Perkuliahan Semester 4</div>
+        <div class="tl-meta">10 Feb – 31 Mei 2025 • Selesai</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot active"></div>
+        <div class="tl-title">Responsi & UAS</div>
+        <div class="tl-meta">3–20 Jun 2025 • <span style="color: var(--accent)">Berlangsung</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pending"></div>
+        <div class="tl-title">Input Nilai Dosen</div>
+        <div class="tl-meta">25–30 Jun 2025 • Menunggu</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pending"></div>
+        <div class="tl-title">Pengumuman IPK Semester 4</div>
+        <div class="tl-meta">5 Jul 2025 • Menunggu</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM TAMBAH DATA -->
+  <div class="card full-width" id="laporan">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon icon-red">📝</div>
+        Input Data Responsi — Formulir
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div>
+        <div class="form-group form-row">
+          <div>
+            <label class="form-label">Nama Mahasiswa</label>
+            <input type="text" class="form-control" placeholder="Nama lengkap" value="Daniel Surya">
+          </div>
+          <div>
+            <label class="form-label">NIM</label>
+            <input type="text" class="form-control" placeholder="NIM" value="2021050042">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mata Kuliah</label>
+          <select class="form-control">
+            <option>Algoritma & Pemrograman</option>
+            <option>Pemrograman Web</option>
+            <option>Basis Data</option>
+            <option>Struktur Data</option>
+            <option>Kalkulus Lanjut</option>
+            <option>Jaringan Komputer</option>
+          </select>
+        </div>
+        <div class="form-group form-row">
+          <div>
+            <label class="form-label">Tanggal Responsi</label>
+            <input type="date" class="form-control" value="2025-06-10">
+          </div>
+          <div>
+            <label class="form-label">Ruangan</label>
+            <input type="text" class="form-control" placeholder="Ruang / Lab" value="Lab Komputer 3">
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="form-group form-row">
+          <div>
+            <label class="form-label">Nilai Tugas (20%)</label>
+            <input type="number" class="form-control" min="0" max="100" value="88" id="f-tugas">
+          </div>
+          <div>
+            <label class="form-label">Nilai UTS (30%)</label>
+            <input type="number" class="form-control" min="0" max="100" value="82" id="f-uts">
+          </div>
+        </div>
+        <div class="form-group form-row">
+          <div>
+            <label class="form-label">Nilai Responsi (20%)</label>
+            <input type="number" class="form-control" min="0" max="100" value="90" id="f-responsi">
+          </div>
+          <div>
+            <label class="form-label">Nilai UAS (30%)</label>
+            <input type="number" class="form-control" min="0" max="100" value="85" id="f-uas">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hasil Nilai Akhir</label>
+          <div style="background: var(--navy-soft); border: 1px solid var(--navy-border); border-radius: var(--radius); padding: 0.65rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary); font-size: 14px;">Nilai Akhir</span>
+            <span style="font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; color: var(--accent);" id="f-hasil">85.9</span>
+          </div>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="simpanData()">Simpan & Cetak Laporan</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>Responsi</strong> — Sistem Informasi Akademik &nbsp;•&nbsp; Semester Genap 2024/2025 &nbsp;•&nbsp; Dibuat sebagai contoh laporan project
+</footer>
+
+<script>
+  const mataKuliah = [
+    { nama: "Algoritma & Pemrograman", sks: 3, nilai: 85, color: "#68D391" },
+    { nama: "Pemrograman Web",          sks: 3, nilai: 78, color: "#4FD1C5" },
+    { nama: "Struktur Data",            sks: 3, nilai: 90, color: "#63B3ED" },
+    { nama: "Kalkulus Lanjut",          sks: 2, nilai: 82, color: "#F6AD55" },
+    { nama: "Basis Data",               sks: 3, nilai: null, color: "#B794F4" },
+    { nama: "Jaringan Komputer",        sks: 3, nilai: null, color: "#FC8181" },
+  ];
+
+  const gradeMap = v => {
+    if (v >= 85) return { g: "A",  p: 4.0, color: "#68D391" };
+    if (v >= 80) return { g: "A-", p: 3.7, color: "#68D391" };
+    if (v >= 75) return { g: "B+", p: 3.3, color: "#4FD1C5" };
+    if (v >= 70) return { g: "B",  p: 3.0, color: "#63B3ED" };
+    if (v >= 65) return { g: "B-", p: 2.7, color: "#63B3ED" };
+    if (v >= 60) return { g: "C+", p: 2.3, color: "#F6AD55" };
+    if (v >= 55) return { g: "C",  p: 2.0, color: "#F6AD55" };
+    if (v >= 50) return { g: "D",  p: 1.0, color: "#FC8181" };
+    return { g: "E", p: 0.0, color: "#FC8181" };
+  };
+
+  // Render nilai grid
+  const grid = document.getElementById("nilai-grid");
+  mataKuliah.forEach((mk, i) => {
+    const v = mk.nilai ?? 75;
+    const gd = gradeMap(v);
+    grid.innerHTML += `
+      <div class="nilai-row">
+        <div>
+          <div class="subject-name">${mk.nama}</div>
+          <div class="subject-sks">${mk.sks} SKS</div>
+        </div>
+        <input type="number" min="0" max="100" value="${v}" id="n-${i}" oninput="updateGrade(${i})">
+        <div class="grade" id="g-${i}" style="color:${gd.color}">${gd.g}</div>
+      </div>`;
+  });
+
+  function updateGrade(i) {
+    const v = +document.getElementById("n-"+i).value;
+    const gd = gradeMap(v);
+    const el = document.getElementById("g-"+i);
+    el.textContent = gd.g;
+    el.style.color = gd.color;
+  }
+
+  function hitungIPK() {
+    let totalBobot = 0, totalSks = 0;
+    const rows = mataKuliah.map((mk, i) => {
+      const v = +document.getElementById("n-"+i).value;
+      const gd = gradeMap(v);
+      totalBobot += gd.p * mk.sks;
+      totalSks   += mk.sks;
+      return { ...mk, nilai: v, gd };
+    });
+    const ipk = (totalBobot / totalSks).toFixed(2);
+    document.getElementById("stat-ipk").textContent = ipk;
+    document.getElementById("ipk-display").textContent = ipk;
+    document.getElementById("ipk-bar").style.width = (ipk / 4 * 100) + "%";
+
+    let html = `<div style="overflow-x:auto"><table class="schedule-table" style="font-size:13px">
+      <thead><tr>
+        <th>Mata Kuliah</th><th>SKS</th><th>Nilai</th><th>Grade</th><th>Poin</th>
+      </tr></thead><tbody>`;
+    rows.forEach(r => {
+      html += `<tr>
+        <td>${r.nama}</td>
+        <td style="text-align:center">${r.sks}</td>
+        <td style="text-align:center;font-weight:500">${r.nilai}</td>
+        <td style="text-align:center"><span style="font-family:var(--font-head);font-weight:800;color:${r.gd.color}">${r.gd.g}</span></td>
+        <td style="text-align:center;color:var(--text-secondary)">${r.gd.p.toFixed(1)}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--navy-soft);border-radius:var(--radius);border:1px solid var(--navy-border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:var(--text-secondary);font-size:14px">IPK Dihitung</span>
+      <span style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent)">${ipk}</span>
+    </div>`;
+    document.getElementById("result-table").innerHTML = html;
+    switchTabByName("tab-result");
+  }
+
+  function switchTab(btn, id) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(id).classList.add("active");
+  }
+
+  function switchTabByName(id) {
+    document.querySelectorAll(".tab-btn").forEach((b, i) => {
+      b.classList.toggle("active", (i === 0 && id === "tab-input") || (i === 1 && id === "tab-result"));
+    });
+    document.querySelectorAll(".tab-content").forEach(c => {
+      c.classList.toggle("active", c.id === id);
+    });
+  }
+
+  // CHART BARS
+  const chartWrap = document.getElementById("chart-wrap");
+  mataKuliah.forEach(mk => {
+    const v = mk.nilai ?? 0;
+    const h = mk.nilai ? Math.round((v / 100) * 140) : 0;
+    chartWrap.innerHTML += `
+      <div class="chart-bar-wrap">
+        <div class="chart-bar" style="height:${h}px;background:${mk.color};opacity:${mk.nilai?1:0.3}" data-val="${mk.nilai??'—'}"></div>
+        <span class="chart-label">${mk.nama.split(" ")[0]}</span>
+      </div>`;
+  });
+
+  // PROGRESS BARS
+  const pbWrap = document.getElementById("progress-bars");
+  const komponen = [
+    { n: "Tugas",    v: 88, c: "#68D391" },
+    { n: "UTS",      v: 76, c: "#4FD1C5" },
+    { n: "Responsi", v: 90, c: "#B794F4" },
+    { n: "UAS",      v: 82, c: "#F6AD55" },
+    { n: "Kehadiran",v: 92, c: "#63B3ED" },
+  ];
+  komponen.forEach(k => {
+    pbWrap.innerHTML += `
+      <div class="progress-item">
+        <div class="progress-label">
+          <span class="name">${k.n}</span>
+          <span class="pct">${k.v}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${k.v}%;background:${k.c}"></div>
+        </div>
+      </div>`;
+  });
+
+  // MAHASISWA LIST
+  const mhsData = [
+    { nama: "Rizky Pratama",  nim: "2021050031", ipk: 3.91, color: "#F6AD55" },
+    { nama: "Anisa Rahayu",   nim: "2021050018", ipk: 3.87, color: "#B794F4" },
+    { nama: "Daniel Surya",   nim: "2021050042", ipk: 3.72, color: "#4FD1C5" },
+    { nama: "Bagus Setiawan", nim: "2021050055", ipk: 3.65, color: "#68D391" },
+    { nama: "Siti Nurhaliza", nim: "2021050009", ipk: 3.58, color: "#FC8181" },
+  ];
+  const mlWrap = document.getElementById("mhs-list");
+  mhsData.forEach((m, i) => {
+    const initials = m.nama.split(" ").map(w => w[0]).slice(0,2).join("");
+    const ipkColor = m.ipk >= 3.8 ? "#68D391" : m.ipk >= 3.6 ? "#4FD1C5" : "#F6AD55";
+    mlWrap.innerHTML += `
+      <div class="mhs-item">
+        <div style="font-family:var(--font-head);font-size:1rem;font-weight:800;color:var(--text-muted);width:20px;text-align:center">${i+1}</div>
+        <div class="mhs-avatar" style="background:${m.color}22;color:${m.color}">${initials}</div>
+        <div class="mhs-info">
+          <div class="mhs-name">${m.nama}${m.nim==="2021050042"?' <span style="font-size:11px;color:var(--accent)">(Anda)</span>':''}</div>
+          <div class="mhs-nim">${m.nim}</div>
+        </div>
+        <div class="mhs-ipk" style="color:${ipkColor}">${m.ipk}</div>
+      </div>`;
+  });
+
+  // FORM HITUNG OTOMATIS
+  function hitungForm() {
+    const t = +document.getElementById("f-tugas").value || 0;
+    const u = +document.getElementById("f-uts").value || 0;
+    const r = +document.getElementById("f-responsi").value || 0;
+    const a = +document.getElementById("f-uas").value || 0;
+    const hasil = (t*0.2 + u*0.3 + r*0.2 + a*0.3).toFixed(1);
+    document.getElementById("f-hasil").textContent = hasil;
+  }
+
+  ["f-tugas","f-uts","f-responsi","f-uas"].forEach(id => {
+    document.getElementById(id).addEventListener("input", hitungForm);
+  });
+
+  function simpanData() {
+    alert("✅ Data berhasil disimpan!\n\nFitur cetak laporan PDF akan tersedia di versi final.");
+  }
+
+  // SMOOTH SCROLL
+  document.querySelectorAll("a[href^='#']").forEach(a => {
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      const el = document.querySelector(a.getAttribute("href"));
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+</script>
+</body>
+</html>
